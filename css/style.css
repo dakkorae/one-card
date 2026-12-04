@@ -15,9 +15,11 @@ button:disabled{cursor:default}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--navy);color:#fff;z-index:50}
 .loading-box{display:flex;flex-direction:column;align-items:center;gap:16px;width:240px}
 .loading .muted{color:rgba(255,255,255,.7);font-size:13px}
-.fan{position:relative;height:130px;width:200px}
-.fan .card{position:absolute;left:50%;bottom:0;--w:74px;transform-origin:50% 120%}
-.wordmark{font-family:'Black Han Sans';font-size:44px;line-height:1;display:flex;flex-direction:column;align-items:center}
+.fan{--fw:74px;position:relative;width:200px;flex:none;
+  /* 카드 높이 + 양 끝 카드가 기울며 아래로 내려오는 만큼(카드 폭의 약 0.3배) 여유 */
+  height:calc(var(--fw)*1.5 + var(--fw)*.34 + 4px)}
+.fan .card{position:absolute;left:50%;bottom:calc(var(--fw)*.34);--w:var(--fw);transform-origin:50% 120%}
+.wordmark{position:relative;z-index:1;font-family:'Black Han Sans';font-size:44px;line-height:1;display:flex;flex-direction:column;align-items:center}
 .wordmark span{font-size:13px;letter-spacing:.4em;color:var(--accent);margin-top:6px}
 .progress{width:100%;height:6px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
 .progress div{height:100%;width:5%;background:var(--accent);transition:width .3s}
@@ -25,7 +27,7 @@ button:disabled{cursor:default}
 /* ---------- 첫 화면·대기실 ---------- */
 .screen{min-height:100%;max-width:480px;margin:0 auto;padding:calc(24px + var(--safe-t)) 20px calc(30px + var(--safe-b))}
 .hero{background:var(--navy);color:#fff;border-radius:24px;padding:22px 20px 18px;text-align:center;overflow:hidden;position:relative}
-.hero .fan{margin:0 auto 6px;height:118px}
+.hero .fan{margin:0 auto 8px}
 .hero .wordmark{font-size:40px}
 .hero p{font-size:13px;opacity:.8;margin-top:8px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
@@ -98,7 +100,7 @@ button:disabled{cursor:default}
 .colorchip i{width:16px;height:16px;border-radius:50%}
 .pile{position:relative;width:var(--pile-w);height:calc(var(--pile-w)*1.5)}
 .pile .card{position:absolute;left:0;top:0}
-.pile .count{position:absolute;bottom:-24px;left:-30px;right:-30px;text-align:center;font-size:12px;font-weight:800;opacity:.85}
+.pile .count{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:12px;font-weight:800;opacity:.85}
 #deckPile{cursor:pointer}
 #deckPile.can .card:last-of-type{box-shadow:0 0 0 3px var(--accent),0 .35em 1em rgba(0,0,0,.3)}
 .event-toast{position:absolute;bottom:-4px;left:50%;transform:translate(-50%,8px);background:rgba(0,0,0,.55);border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:800;white-space:nowrap;opacity:0;transition:all .25s;pointer-events:none;max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:4}
@@ -200,7 +202,7 @@ button:disabled{cursor:default}
   .opp .bubble{top:-8px;right:-10px}
   .dir{display:none}
   .colorchip{top:50%;left:12px;transform:translateY(-50%)}
-  .table{min-height:0;gap:24px}
+  .table{min-height:0;gap:36px}
   .pile .count{bottom:-18px;font-size:11px}
   .banner{position:absolute;top:44px;right:12px;width:auto;max-width:40%;margin:0;z-index:5;padding:6px 10px}
   .banner .n{font-size:20px}
