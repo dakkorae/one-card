@@ -379,20 +379,25 @@ function renderHand(st, myTurn) {
   const fresh = app.prevHand.length ? hand.filter(id => !prevSet.has(id)) : [];
   app.prevHand = hand;
   const el = $('hand');
-  const cs = getComputedStyle(document.documentElement);
-  const cardW = window.innerHeight <= 700 ? 72 : 80;
-  const avail = el.clientWidth - 24;
-  const n = hand.length;
-  let step = n > 1 ? Math.min(cardW + 6, (avail - cardW) / (n - 1)) : 0;
-  step = Math.max(step, 26);
-  const overlap = cardW - step;
-  const total = cardW + step * (n - 1);
-  el.style.justifyContent = total <= avail ? 'center' : 'flex-start';
-  el.innerHTML = hand.map((id, i) => {
+  el.innerHTML = hand.map(id => {
     const cls = [myTurn ? (playable.has(id) ? 'playable' : 'dim') : '', fresh.includes(id) ? 'new' : ''].join(' ');
-    return cardHTML(id, { cls, style: i ? `margin-left:${-overlap}px` : '' });
+    return cardHTML(id, { cls });
   }).join('');
-  void cs;
+  layoutHand();
+}
+
+// 카드 폭(화면 크기에 따라 CSS가 정함)을 재서 겹침 정도를 맞춘다
+function layoutHand() {
+  const el = $('hand');
+  const cards = el.children, n = cards.length;
+  if (!n) return;
+  const cardW = cards[0].offsetWidth;
+  const avail = el.clientWidth - 24;
+  let step = n > 1 ? Math.min(cardW + 6, (avail - cardW) / (n - 1)) : 0;
+  step = Math.max(step, Math.min(26, cardW * 0.4));
+  const overlap = cardW - step;
+  el.style.justifyContent = cardW + step * (n - 1) <= avail ? 'center' : 'flex-start';
+  for (let i = 1; i < n; i++) cards[i].style.marginLeft = -overlap + 'px';
 }
 
 function showResult(room, st, fresh) {
@@ -469,7 +474,7 @@ $('btnLeave').onclick = leave;
 ['menu', 'rules', 'colorSheet'].forEach(id => $(id).addEventListener('click', e => {
   if (e.target === $(id)) { $(id).hidden = true; if (id === 'colorSheet') app.pendingWild = null; }
 }));
-window.addEventListener('resize', () => { if (app.view === 'game' && app.state) { app.prevHand = []; renderHand(app.state, app.state.phase === 'play' && E.currentId(app.state) === me()); } });
+window.addEventListener('resize', () => { if (app.view === 'game') layoutHand(); });
 
 // ---------- 원카드 타임 ----------
 // 버튼은 서버 시각 node.at + delay 에 모든 기기에서 동시에 뜬다. 위치는 엔진이 정한 x, y.
