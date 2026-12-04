@@ -3,7 +3,7 @@
 각자 스마트폰으로 함께 하는 실시간 원카드 웹게임입니다.
 방장이 방을 만들고, 다른 사람은 4자리 코드·링크·QR로 들어옵니다. 2~6명.
 
-- **배포**: Vercel (빌드 도구 없음, HTML/CSS/JS 그대로)
+- **배포**: Vercel — https://one-card-ochre.vercel.app (빌드 도구 없음, `main`에 push하면 자동 배포)
 - **실시간 동기화**: Firebase 익명 로그인 + Realtime Database — 공용 프로젝트 `mobile board game`(`mahe-for-mobile`)의 `onecard/rooms` 경로
 - **카드 그림**: 모두 SVG·CSS 코드로 그려서 이미지 파일이 없습니다 (`js/cards.js`, `css/cards.css`)
 
