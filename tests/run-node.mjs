@@ -112,24 +112,39 @@ t('바람개비: 색 바뀜', () => {
   eq(st.color, 'y'); eq(E.currentId(st), 'b');
 });
 
-console.log('원카드');
-t('한 장 남으면 외쳐야 함, 외치면 안전', () => {
-  let st = setup({ hands: { a: ['g2.1', 'g3.2'], b: ['g1.5', 'b1.8'], c: ['g1.6', 'b2.9'] } });
-  st = E.act(st, { type: 'play', card: 'g2.1', by: 'a' });
-  eq(st.oneCard, { id: 'a', safe: false });
-  ok(E.isLegal(st, { type: 'declare' }, 'a'));
-  ok(!E.isLegal(st, { type: 'declare' }, 'b'));
-  st = E.act(st, { type: 'declare', by: 'a' });
-  ok(st.oneCard.safe);
-  ok(!E.isLegal(st, { type: 'catch' }, 'b'));
+console.log('원카드 타임');
+const reach1 = () => {
+  const st = setup({ hands: { a: ['g2.1', 'g3.2'], b: ['g1.5', 'b1.8'], c: ['g1.6', 'b2.9'] }, deck: ['y1.50', 'y2.51', 'y3.52'] });
+  return E.act(st, { type: 'play', card: 'g2.1', by: 'a' }, seeded(5));
+};
+t('한 장 남으면 원카드 타임: 랜덤 지연·위치, 그동안 내기·뽑기 불가', () => {
+  const st = reach1();
+  ok(E.raceActive(st));
+  eq(st.oneCard.id, 'a');
+  ok(st.oneCard.delay >= E.RACE_DELAY_MS[0] && st.oneCard.delay <= E.RACE_DELAY_MS[1]);
+  ok(st.oneCard.x >= 0 && st.oneCard.x <= 1 && st.oneCard.y >= 0 && st.oneCard.y <= 1);
+  eq(E.currentId(st), 'b');
+  ok(!E.isLegal(st, { type: 'play', card: 'g1.5' }, 'b'));
+  ok(!E.isLegal(st, { type: 'draw' }, 'b'));
+  ok(E.isLegal(st, { type: 'one' }, 'c'));
 });
-t('먼저 잡히면 벌칙 2장', () => {
-  let st = setup({ hands: { a: ['g2.1', 'g3.2'], b: ['g1.5', 'b1.8'], c: ['g1.6', 'b2.9'] }, deck: ['y1.50', 'y2.51', 'y3.52'] });
-  st = E.act(st, { type: 'play', card: 'g2.1', by: 'a' });
-  ok(E.isLegal(st, { type: 'catch' }, 'c'));
-  st = E.act(st, { type: 'catch', by: 'c' });
-  eq(st.hands.a.length, 3); eq(st.oneCard, null);
-  eq(E.currentId(st), 'b', '잡기는 차례를 바꾸지 않음');
+t('본인이 먼저 누르면 안전', () => {
+  let st = E.act(reach1(), { type: 'one', by: 'a' });
+  ok(st.oneCard.safe); ok(!E.raceActive(st)); eq(st.last.result, 'safe');
+  eq(st.hands.a.length, 1);
+  ok(E.isLegal(st, { type: 'play', card: 'g1.5' }, 'b'));
+  ok(!E.isLegal(st, { type: 'one' }, 'c'));
+});
+t('다른 사람이 먼저 누르면 본인 +2장', () => {
+  let st = E.act(reach1(), { type: 'one', by: 'c' });
+  eq(st.hands.a.length, 3); eq(st.oneCard, null); eq(st.last.result, 'caught');
+  eq(E.currentId(st), 'b', '차례는 그대로');
+});
+t('아무도 안 누르면 안전', () => {
+  const st0 = reach1();
+  eq(E.timeoutAction(st0), { type: 'one', auto: true });
+  const st = E.act(st0, { type: 'one', auto: true, by: 'b' });
+  ok(st.oneCard.safe); eq(st.last.result, 'timeout'); eq(st.hands.a.length, 1);
 });
 t('마지막 카드를 내면 승리', () => {
   let st = setup({ hands: { a: ['g2.1'], b: ['g1.5'], c: ['g1.6'] } });
@@ -157,8 +172,9 @@ t('카드 수 보존, 막힘 없음', () => {
     let steps = 0;
     while (st.phase === 'play' && steps < 3000) {
       const id = E.currentId(st);
-      if (st.oneCard && !st.oneCard.safe) {
-        st = E.act(st, rng() < 0.7 ? { type: 'declare', by: st.oneCard.id } : { type: 'catch', by: players.find(p => p.id !== st.oneCard.id).id }, rng);
+      if (E.raceActive(st)) {
+        const r = rng();
+        st = E.act(st, r < 0.5 ? { type: 'one', by: st.oneCard.id } : r < 0.8 ? { type: 'one', by: players.find(p => p.id !== st.oneCard.id).id } : { type: 'one', auto: true }, rng);
       }
       const can = E.playableCards(st, id);
       if (can.length && rng() < 0.9) {

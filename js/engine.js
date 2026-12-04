@@ -18,8 +18,14 @@ export const DECK_SPEC = { numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9], numberCopies: 2
 export const DEFAULT_SETTINGS = {
   handSize: 7,      // 처음 나눠 줄 장수
   turnSec: 30,      // 차례 제한시간(초), 0이면 없음
-  catchPenalty: 2,  // 원카드를 못 외치고 잡혔을 때 받는 장수
+  catchPenalty: 2,  // 원카드 타임에 다른 사람이 먼저 눌렀을 때 받는 장수
 };
+
+// 원카드 타임: 한 장 남은 순간 모두의 화면에 버튼이 '랜덤 시각·랜덤 위치'에 뜬다.
+// 먼저 누른 사람이 이긴다. 본인이면 안전, 다른 사람이면 본인이 벌칙.
+// 아무도 안 누르면 RACE_WINDOW_MS 뒤 안전으로 끝난다. 원카드 타임 동안은 카드를 내거나 뽑을 수 없다.
+export const RACE_DELAY_MS = [500, 2000];   // 버튼이 뜨기까지 걸리는 시간 범위
+export const RACE_WINDOW_MS = 4000;          // 버튼이 뜬 뒤 기다리는 시간
 
 // ---------- 카드 ----------
 export function parse(id) {
@@ -80,7 +86,7 @@ export function newGame(players, settings = {}, rng = Math.random) {
     dir: 1,
     attack: 0,        // 쌓인 +2 공격 장수
     again: false,     // 종이비행기: 같은 사람이 한 번 더
-    oneCard: null,    // { id, safe } 한 장 남은 사람
+    oneCard: null,    // { id, safe, k, delay, x, y } 한 장 남은 사람과 원카드 타임 정보
     phase: 'play',    // 'play' | 'ended'
     winner: null,
     seq: 1,
@@ -113,13 +119,16 @@ export function playableCards(st, id) {
   return (st.hands[id] || []).filter(cid => canPlay(st, cid));
 }
 
-// action: { type: 'play', card, color? } | { type: 'draw' } | { type: 'declare' } | { type: 'catch' }
+export const raceActive = st => !!(st && st.phase === 'play' && st.oneCard && !st.oneCard.safe);
+
+// action: { type: 'play', card, color? } | { type: 'draw' } | { type: 'one', auto? }
 // uid를 주지 않으면(호스트 대리 처리) 차례인 사람 몫으로 본다
 export function isLegal(st, action, uid) {
   if (!st || st.phase !== 'play' || !action) return false;
   const actor = uid == null ? currentId(st) : uid;
   switch (action.type) {
     case 'play': {
+      if (raceActive(st)) return false;
       if (actor !== currentId(st)) return false;
       if (!(st.hands[actor] || []).includes(action.card)) return false;
       if (!canPlay(st, action.card)) return false;
@@ -127,11 +136,9 @@ export function isLegal(st, action, uid) {
       return true;
     }
     case 'draw':
-      return actor === currentId(st);
-    case 'declare':
-      return !!st.oneCard && st.oneCard.id === actor && !st.oneCard.safe;
-    case 'catch':
-      return !!st.oneCard && st.oneCard.id !== actor && !st.oneCard.safe && !!st.hands[actor];
+      return !raceActive(st) && actor === currentId(st);
+    case 'one':
+      return raceActive(st) && (!!action.auto || !!st.hands[actor]);
     default:
       return false;
   }
@@ -155,10 +162,18 @@ function drawCards(st, id, n, rng) {
   return got;
 }
 
-function refreshOneCard(st, id) {
+function refreshOneCard(st, id, rng = Math.random) {
   const n = st.hands[id].length;
   if (n === 1) {
-    if (!st.oneCard || st.oneCard.id !== id) st.oneCard = { id, safe: false };
+    if (!st.oneCard || st.oneCard.id !== id) {
+      const [lo, hi] = RACE_DELAY_MS;
+      st.oneCard = {
+        id, safe: false, k: st.seq,
+        delay: Math.round(lo + rng() * (hi - lo)),
+        x: Math.round(rng() * 1000) / 1000,   // 0~1: 화면 안 가로 위치
+        y: Math.round(rng() * 1000) / 1000,   // 0~1: 화면 안 세로 위치
+      };
+    }
   } else if (st.oneCard && st.oneCard.id === id) {
     st.oneCard = null;
   }
@@ -188,7 +203,7 @@ export function act(prev, action, rng = Math.random) {
       st.last = ev;
       return st;
     }
-    refreshOneCard(st, actor);
+    refreshOneCard(st, actor, rng);
 
     if (c.kind === 'p') {
       st.attack += 2;
@@ -212,22 +227,27 @@ export function act(prev, action, rng = Math.random) {
     st.again = false;
     refreshOneCard(st, actor);
     st.turn = nextIndex(st, st.turn);
-  } else if (action.type === 'declare') {
-    st.oneCard.safe = true;
-  } else if (action.type === 'catch') {
-    const victim = st.oneCard.id;
-    const got = drawCards(st, victim, st.settings.catchPenalty || 2, rng);
-    ev.victim = victim;
-    ev.n = got.length;
-    st.oneCard = null;
+  } else if (action.type === 'one') {
+    const owner = st.oneCard.id;
+    ev.owner = owner;
+    if (action.auto || actor === owner) {
+      st.oneCard.safe = true;
+      ev.result = action.auto ? 'timeout' : 'safe';
+      if (action.auto) ev.by = owner;
+    } else {
+      const got = drawCards(st, owner, st.settings.catchPenalty || 2, rng);
+      ev.result = 'caught';
+      ev.n = got.length;
+      st.oneCard = null;
+    }
   }
   st.last = ev;
   return st;
 }
 
 // 제한시간 초과·연결 끊김 때 호스트가 대신 하는 행동
-export function timeoutAction() {
-  return { type: 'draw', auto: true };
+export function timeoutAction(st) {
+  return raceActive(st) ? { type: 'one', auto: true } : { type: 'draw', auto: true };
 }
 
 // 결과 순위: 이긴 사람 → 남은 장수 적은 순
@@ -255,8 +275,10 @@ export function describe(st, ev) {
     case 'draw':
       if (ev.attacked) return `${who} 님이 공격을 받아 ${ev.n}장 가져갔어요`;
       return ev.auto ? `${who} 님 시간 초과 — 1장 가져갔어요` : `${who} 님이 1장 가져갔어요`;
-    case 'declare': return `${who} 님: 원카드!`;
-    case 'catch': return `${who} 님이 ${nameOf(st, ev.victim)} 님을 잡았어요! (+${ev.n}장)`;
+    case 'one':
+      if (ev.result === 'safe') return `${who} 님 원카드 성공!`;
+      if (ev.result === 'timeout') return `아무도 안 눌러서 ${nameOf(st, ev.owner)} 님 안전`;
+      return `${who} 님이 먼저 눌렀어요! ${nameOf(st, ev.owner)} 님 +${ev.n}장`;
     default: return '';
   }
 }

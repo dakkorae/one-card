@@ -50,8 +50,13 @@
     <div id="hand" class="hand"></div>
     <div class="btns">
       <button id="btnDraw" class="btn ghost">1장 가져오기</button>
-      <button id="btnOne" class="btn one off">원카드!</button>
     </div>
+  </div>
+  <!-- 원카드 타임: 화면 전체를 덮고, 랜덤 시각·위치에 버튼이 뜬다 -->
+  <div id="race" class="race" hidden>
+    <div class="race-msg"><b id="raceTitle">원카드 타임!</b><span id="raceSub">버튼이 어딘가에 나타나요. 헛터치하면 3초 정지!</span></div>
+    <button id="raceBtn" class="race-btn" hidden>원카드!</button>
+    <div id="raceLock" class="race-lock" hidden><b>헛터치!</b><span id="raceLockSec">3</span></div>
   </div>
   <div id="result" class="result" hidden></div>
 </section>
@@ -93,7 +98,8 @@
       <li><b>종이비행기</b> 한 번 더! 이어서 카드를 한 장 더 냅니다.</li>
       <li><b>자물쇠</b> 다음 사람은 한 번 쉽니다.</li>
       <li><b>바람개비</b> 언제든 낼 수 있고, 다음 색을 정합니다. (+2 공격은 막지 못해요)</li>
-      <li>카드가 한 장 남으면 <b>‘원카드!’</b> 버튼을 누르세요. 그 전에 다른 사람이 <b>‘잡았다!’</b>를 누르면 2장을 받습니다.</li>
+      <li>누군가 카드가 한 장 남으면 <b>원카드 타임</b>! 모두의 화면 아무 곳에 <b>‘원카드!’</b> 버튼이 뜹니다. 한 장 남은 사람이 먼저 누르면 안전, 다른 사람이 먼저 누르면 한 장 남은 사람이 2장을 받습니다. 아무도 안 누르면 안전.</li>
+      <li>원카드 타임에 버튼이 아닌 곳을 누르면 <b>3초 동안 누를 수 없어요</b>. 연타는 손해!</li>
       <li>가장 먼저 카드를 다 내는 사람이 이깁니다.</li>
     </ol>
     <button id="rulesClose" class="btn">확인</button>

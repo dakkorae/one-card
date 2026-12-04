@@ -286,7 +286,7 @@ function renderGame(room, st) {
   const newEvent = st.last && st.last.seq !== app.shownSeq;
   app.state = st; app.node = node;
   const myId = me();
-  const myTurn = st.phase === 'play' && E.currentId(st) === myId;
+  const myTurn = st.phase === 'play' && E.currentId(st) === myId && !E.raceActive(st);
   const players = room.players || {};
 
   // 상단
@@ -343,13 +343,8 @@ function renderGame(room, st) {
   const draw = $('btnDraw');
   draw.disabled = !myTurn || app.busy;
   draw.textContent = st.attack > 0 ? `${st.attack}장 받기` : st.again ? '1장 가져오고 끝내기' : '1장 가져오기';
-  const one = $('btnOne');
-  const oc = st.oneCard;
-  one.className = 'btn one off'; one.textContent = '원카드!'; one.disabled = true; one.dataset.act = '';
-  if (st.phase === 'play' && oc && !oc.safe) {
-    if (oc.id === myId) { one.className = 'btn one go'; one.disabled = false; one.dataset.act = 'declare'; }
-    else { one.className = 'btn one catch'; one.textContent = `잡았다! (${E.nameOf(st, oc.id)})`; one.disabled = false; one.dataset.act = 'catch'; }
-  }
+  if (E.raceActive(st)) draw.disabled = true;
+  updateRace(st, node);
   $('meLabel').innerHTML = st.phase === 'play'
     ? (myTurn ? `<span class="myturn">내 차례</span> · ${st.hands[myId].length}장` : `내 카드 ${st.hands[myId].length}장`)
     : `내 카드 ${st.hands[myId].length}장`;
@@ -361,8 +356,7 @@ function renderGame(room, st) {
       eventToast(E.describe(st, ev));
       if (ev.type === 'play') (E.parse(ev.card).kind === 'p' ? sfx.attack : sfx.play)();
       else if (ev.type === 'draw') sfx.draw();
-      else if (ev.type === 'declare') sfx.one();
-      else if (ev.type === 'catch') sfx.attack();
+      else if (ev.type === 'one') (ev.result === 'caught' ? sfx.attack : sfx.one)();
       if (myTurn && !(prev && prev.phase === 'play' && E.currentId(prev) === myId)) setTimeout(sfx.myTurn, 250);
     } else {
       eventToast(st.phase === 'play' ? (myTurn ? '내 차례예요!' : `${E.nameOf(st, E.currentId(st))} 님 차례예요`) : '');
@@ -434,7 +428,7 @@ async function send(action) {
   try { ok = await Room.sendAction(app.code, action, app.node.version); }
   catch (e) { console.error(e); toast('전송에 실패했어요. 연결을 확인해 주세요'); }
   app.busy = false;
-  if (!ok && action.type === 'catch') toast('한발 늦었어요!');
+  if (!ok && action.type === 'one') eventToast('한발 늦었어요!');
   // 버튼 상태 갱신 (새 상태가 오기 전 실패한 경우)
   if (app.room && app.state) renderGame(app.room, app.state);
   return ok;
@@ -466,7 +460,6 @@ document.querySelectorAll('#colorSheet [data-color]').forEach(b => {
 $('colorCancel').onclick = () => { $('colorSheet').hidden = true; app.pendingWild = null; };
 $('btnDraw').onclick = () => send({ type: 'draw' });
 $('deckPile').onclick = () => { if (app.state && app.state.phase === 'play' && E.currentId(app.state) === me()) send({ type: 'draw' }); };
-$('btnOne').onclick = () => { const a = $('btnOne').dataset.act; if (a) send({ type: a }); };
 $('btnMenu').onclick = () => { $('chkSound').checked = soundOn(); $('menu').hidden = false; };
 $('menuClose').onclick = () => { $('menu').hidden = true; };
 $('chkSound').onchange = e => store('sound', e.target.checked ? '1' : '0');
@@ -477,6 +470,80 @@ $('btnLeave').onclick = leave;
   if (e.target === $(id)) { $(id).hidden = true; if (id === 'colorSheet') app.pendingWild = null; }
 }));
 window.addEventListener('resize', () => { if (app.view === 'game' && app.state) { app.prevHand = []; renderHand(app.state, app.state.phase === 'play' && E.currentId(app.state) === me()); } });
+
+// ---------- 원카드 타임 ----------
+// 버튼은 서버 시각 node.at + delay 에 모든 기기에서 동시에 뜬다. 위치는 엔진이 정한 x, y.
+// 버튼 말고 다른 곳을 누르거나 버튼이 뜨기 전에 누르면 LOCK_MS 동안 누를 수 없다(이 기기만).
+const LOCK_MS = 3000;
+const race = { key: null, showTimer: null, shown: false, pressed: false, lockUntil: 0, lockTimer: null };
+
+function updateRace(st, node) {
+  const el = $('race');
+  if (!E.raceActive(st) || !node || !node.raceEnd) {
+    if (!el.hidden) { el.hidden = true; clearTimeout(race.showTimer); }
+    race.key = null;
+    return;
+  }
+  const oc = st.oneCard;
+  const key = node.at + ':' + oc.k;
+  if (race.key === key) return; // 이미 진행 중
+  race.key = key; race.shown = false; race.pressed = false;
+  clearTimeout(race.showTimer);
+  const mine = oc.id === me();
+  $('raceTitle').textContent = mine ? '원카드 타임! 내가 1장!' : `원카드 타임! ${E.nameOf(st, oc.id)} 님 1장!`;
+  $('raceSub').textContent = mine ? '버튼이 뜨면 먼저 누르세요. 헛터치하면 3초 정지!' : '먼저 누르면 2장을 줄 수 있어요. 헛터치하면 3초 정지!';
+  const btn = $('raceBtn');
+  btn.hidden = true; btn.className = 'race-btn'; btn.textContent = mine ? '원카드!' : '잡았다!';
+  el.hidden = false;
+  sfx.attack();
+  const wait = Math.max(0, node.at + oc.delay - Room.serverNow());
+  race.showTimer = setTimeout(() => showRaceButton(oc), wait);
+}
+
+function showRaceButton(oc) {
+  const el = $('race'), btn = $('raceBtn');
+  if (el.hidden) return;
+  const size = 112, pad = 14;
+  const W = el.clientWidth, H = el.clientHeight;
+  const top0 = 70; // 상단 바는 피한다
+  btn.style.left = Math.round(pad + oc.x * Math.max(0, W - size - pad * 2)) + 'px';
+  btn.style.top = Math.round(top0 + oc.y * Math.max(0, H - size - top0 - pad)) + 'px';
+  btn.hidden = false;
+  race.shown = true;
+  beep([988], 0.06, 'square', 0.08);
+}
+
+function lockRace() {
+  race.lockUntil = Date.now() + LOCK_MS;
+  const lock = $('raceLock');
+  lock.hidden = false;
+  navigator.vibrate && navigator.vibrate(150);
+  clearInterval(race.lockTimer);
+  const tick = () => {
+    const left = race.lockUntil - Date.now();
+    if (left <= 0) { lock.hidden = true; clearInterval(race.lockTimer); return; }
+    $('raceLockSec').textContent = Math.ceil(left / 1000);
+  };
+  tick();
+  race.lockTimer = setInterval(tick, 100);
+}
+
+$('race').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (Date.now() < race.lockUntil || race.pressed) return;
+  const onBtn = e.target === $('raceBtn') && race.shown;
+  if (!onBtn) { lockRace(); return; }
+  race.pressed = true;
+  $('raceBtn').classList.add('done');
+  sendRace();
+});
+async function sendRace() {
+  if (!app.node) return;
+  let ok = false;
+  try { ok = await Room.sendAction(app.code, { type: 'one' }, app.node.version); }
+  catch (e) { console.error(e); }
+  if (!ok) eventToast('한발 늦었어요!');
+}
 
 // ---------- 제한시간 · 호스트 대리 처리 ----------
 function updateTimer() {
