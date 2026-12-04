@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원카드 클래식 — 카드 디자인 시안 v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 색: main(그림) · dark(접힌 면·그림자) · light(밝은 면) · r1/r2(배경 동심원) */
+  --green-main:#3ea83a; --green-dark:#23752a; --green-light:#7fd05a; --green-r1:#a8dd6e; --green-r2:#93d15a;
+  --blue-main:#2a8fe0;  --blue-dark:#1a5fb0;  --blue-light:#7cc6f7;  --blue-r1:#a9d9fb;  --blue-r2:#8fcbf6;
+  --yellow-main:#f2a31b;--yellow-dark:#c9720b;--yellow-light:#ffd257;--yellow-r1:#ffd860;--yellow-r2:#fbc93e;
+  --red-main:#e5413a;   --red-dark:#a92424;   --red-light:#ff8a7a;   --red-r1:#ffa596;  --red-r2:#fb8c7c;
+  --wild-main:#6b6b6b;  --wild-dark:#2d2d2d;  --wild-light:#bdbdbd;  --wild-r1:#8d8d8d; --wild-r2:#747474;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nanum Gothic',sans-serif;background:#f5f5f4;color:#111;word-break:keep-all;padding:40px 48px 80px}
+h1{font-family:'Black Han Sans';font-size:40px;font-weight:400;letter-spacing:-.5px}
+h2{font-family:'Black Han Sans';font-weight:400;font-size:22px;margin:44px 0 6px}
+p.lead{color:#555;margin-top:6px;font-size:15px}
+p.note{color:#666;font-size:13.5px;margin-bottom:18px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.cap{font-size:12px;color:#555;text-align:center;margin-top:8px;font-weight:700}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:760px;margin-top:22px}
+.legend div{background:#fff;border:1px solid #e7e7e5;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5}
+.legend b{font-family:'Black Han Sans';font-weight:400;font-size:15px;margin-right:6px}
+.legend em{font-style:normal;color:#c9720b;font-weight:800;font-size:12px}
+
+/* ───────── 카드 컴포넌트 ───────── */
+.card{
+  --w:124px; --m:var(--green-main); --d:var(--green-dark); --l:var(--green-light); --r1:var(--green-r1); --r2:var(--green-r2);
+  width:var(--w); height:calc(var(--w)*1.5); font-size:calc(var(--w)/10);
+  position:relative; border-radius:.95em; background:#fff; flex:none; user-select:none; isolation:isolate;
+  box-shadow:0 .1em .15em rgba(0,0,0,.12),0 .35em 1em rgba(0,0,0,.18);
+}
+.card.c-green {--m:var(--green-main); --d:var(--green-dark); --l:var(--green-light); --r1:var(--green-r1); --r2:var(--green-r2)}
+.card.c-blue  {--m:var(--blue-main);  --d:var(--blue-dark);  --l:var(--blue-light);  --r1:var(--blue-r1);  --r2:var(--blue-r2)}
+.card.c-yellow{--m:var(--yellow-main);--d:var(--yellow-dark);--l:var(--yellow-light);--r1:var(--yellow-r1);--r2:var(--yellow-r2)}
+.card.c-red   {--m:var(--red-main);   --d:var(--red-dark);   --l:var(--red-light);   --r1:var(--red-r1);   --r2:var(--red-r2)}
+.card.c-wild  {--m:var(--wild-main);  --d:var(--wild-dark);  --l:var(--wild-light);  --r1:var(--wild-r1);  --r2:var(--wild-r2)}
+.card .face{position:absolute;inset:.55em;border-radius:.55em;overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,.9) 0,rgba(255,255,255,.55) 18%,rgba(255,255,255,0) 46%),
+    repeating-radial-gradient(circle at 50% 50%,var(--r1) 0 .75em,var(--r2) .75em 1.5em)}
+.card.c-wild .face{background:
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,.35) 0,rgba(255,255,255,0) 40%),
+    repeating-radial-gradient(circle at 50% 50%,var(--r1) 0 .75em,var(--r2) .75em 1.5em)}
+/* 모서리 흰 원 탭 */
+.card .tab{position:absolute;width:3.3em;height:3.3em;border-radius:50%;background:#fff;z-index:2;
+  display:grid;place-items:center}
+.card .tab.tl{left:.05em;top:.05em}
+.card .tab.br{right:.05em;bottom:.05em;transform:rotate(180deg)}
+.card .tab span{font-family:'Black Han Sans';font-size:1.75em;line-height:1;color:var(--m);letter-spacing:-.04em;
+  text-shadow:.05em .05em 0 var(--d)}
+.card .tab span.u{text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.08em}
+.card .tab svg{width:1.75em;height:1.75em}
+.card .art{position:absolute;left:50%;top:50%;width:8.2em;height:10.4em;transform:translate(-50%,-50%);z-index:1;overflow:visible}
+
+/* 뒷면 */
+.card.back .face{background:
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 50%),
+    repeating-radial-gradient(circle at 50% 50%,#2b3566 0 .75em,#232c57 .75em 1.5em)}
+.card.back .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg);width:7.6em;height:4.8em;border-radius:50%;
+  background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;
+  box-shadow:0 .18em 0 rgba(0,0,0,.25)}
+.card.back .logo svg{width:1.9em;height:1.9em;margin-bottom:.05em}
+.card.back .logo b{font-family:'Black Han Sans';font-weight:400;font-size:1.55em;line-height:1;color:#232c57;letter-spacing:-.04em}
+.card.back .logo small{font-family:'Black Han Sans';color:#e5413a;font-size:.6em;letter-spacing:.22em;margin-top:.15em}
+.card.back .tab{display:none}
+
+/* 상태 */
+.card.playable{transform:translateY(-16px);box-shadow:0 0 0 3px #ffe14a,0 .5em 1em rgba(0,0,0,.35)}
+.card.dim{filter:saturate(.5) brightness(.8)}
+
+/* ───────── 폰 목업 ───────── */
+.phones{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:390px;height:800px;border-radius:46px;background:#111;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25);flex:none}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;
+  background:radial-gradient(ellipse at 50% 42%,#3a4373 0,#262e57 55%,#1a2040 100%);color:#fff;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 22px 6px;font-size:13px;font-weight:800;opacity:.92}
+.topbar .code{background:rgba(0,0,0,.25);border-radius:99px;padding:5px 12px;letter-spacing:.12em}
+.opps{display:flex;justify-content:space-around;padding:10px 10px 0}
+.opp{display:flex;flex-direction:column;align-items:center;gap:5px;width:80px;position:relative}
+.av{width:46px;height:46px;border-radius:50%;background:#fff;color:#232c57;display:grid;place-items:center;font-weight:800;font-size:17px;border:3px solid rgba(255,255,255,.25)}
+.opp.turn .av{border-color:#ffe14a;box-shadow:0 0 0 4px rgba(255,225,74,.3)}
+.opp .nm{font-size:12px;font-weight:800}
+.opp .cnt{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;background:rgba(0,0,0,.28);border-radius:99px;padding:3px 9px 3px 6px}
+.opp .cnt i{width:10px;height:15px;border-radius:2px;background:#fff;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 10px #2b3566}
+.bubble{position:absolute;top:-8px;right:-8px;background:#ffe14a;color:#111;font-family:'Black Han Sans';font-size:12px;padding:3px 8px;border-radius:10px 10px 10px 2px;transform:rotate(8deg);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.table{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:34px}
+.dir{position:absolute;width:280px;height:280px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(255,255,255,.16)}
+.dir svg{position:absolute;width:26px;height:26px;fill:rgba(255,255,255,.45)}
+.pile{position:relative;width:88px;height:132px}
+.pile .card{position:absolute;left:0;top:0}
+.pilecount{position:absolute;bottom:-26px;left:-20px;right:-20px;text-align:center;font-size:12px;font-weight:800;opacity:.85}
+.colorchip{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#fff;color:#333;border-radius:99px;padding:5px 12px 5px 6px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.colorchip i{width:16px;height:16px;border-radius:50%}
+.atk{margin:0 18px;background:#e5413a;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 3px 0 #a92424}
+.atk .n{font-family:'Black Han Sans';font-size:30px;line-height:1}
+.atk div small{display:block;font-size:11.5px;opacity:.92;margin-top:2px}
+.atk div b{font-size:14px}
+.me{padding:12px 0 20px;background:linear-gradient(transparent,rgba(0,0,0,.3) 30%)}
+.melabel{display:flex;justify-content:space-between;align-items:center;padding:0 20px 8px;font-size:13px;font-weight:800}
+.timer{width:110px;height:6px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.timer i{display:block;height:100%;width:62%;background:#ffe14a}
+.hand{display:flex;justify-content:center;padding:20px 10px 6px;height:150px}
+.hand .card{--w:76px;margin-left:-42px}
+.hand .card:first-child{margin-left:0}
+.btns{display:flex;gap:10px;padding:8px 18px 0}
+.btn{flex:1;height:50px;border-radius:14px;border:0;font-family:'Black Han Sans';font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35)}
+.btn.one{background:#ffe14a;color:#111;box-shadow:0 4px 0 #c49a16}
+.btn.one.off{background:rgba(255,255,255,.18);color:rgba(255,255,255,.5);box-shadow:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#111;border-radius:26px 26px 0 0;padding:20px 20px 30px;box-shadow:0 -10px 30px rgba(0,0,0,.3);z-index:5}
+.sheet h3{font-family:'Black Han Sans';font-weight:400;font-size:20px;text-align:center}
+.sheet p{text-align:center;color:#666;font-size:12.5px;margin:4px 0 16px}
+.colors4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors4 button{height:74px;border-radius:16px;border:0;color:#fff;font-family:'Black Han Sans';font-size:20px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.dim-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:4}
+</style>
+</head>
+<body>
+<h1>원카드 클래식 · 카드 디자인 시안 v2</h1>
+<p class="lead">실물 카드처럼 <b>4색 + 숫자</b>로 구성했습니다. 트럼프 무늬는 쓰지 않습니다. 종이접기 느낌의 큰 숫자, 동심원 배경, 모서리 흰 원 탭을 넣었고, 그림은 모두 코드(SVG)로 새로 그렸습니다.</p>
+
+<h2>1. 숫자 카드 — 초록 · 파랑 · 노랑 · 빨강</h2>
+<p class="note">숫자마다 접힌 면(밝은 색), 그림자(진한 색), 흰 테두리를 넣어 입체감을 줬습니다. 6과 9는 실물처럼 밑줄로 구분합니다.</p>
+<div class="row" id="numbers"></div>
+
+<h2>2. 기능 카드</h2>
+<p class="note">실물 사진에 있는 4종류입니다. 각 효과는 사진만 보고 추정한 것이라 맞는지 확인이 필요합니다 <em>(아래 ‘추정’ 표시)</em>.</p>
+<div class="row" id="specials"></div>
+<div class="legend">
+  <div><b>+2</b>다음 사람이 2장 받기. +2로 받아치면 공격이 누적됩니다.</div>
+  <div><b>종이비행기 ↻</b>한 번 더 내기 <em>추정</em></div>
+  <div><b>자물쇠 !</b>다음 사람 차례 건너뛰기 <em>추정</em></div>
+  <div><b>바람개비</b>아무 때나 낼 수 있고, 다음 색을 지정 <em>추정</em></div>
+</div>
+
+<h2>3. 카드 뒷면</h2>
+<p class="note">실물 뒷면은 사진에 없어서 남색 동심원과 바람개비 로고로 새로 만들었습니다.</p>
+<div class="row" id="backs"></div>
+
+<h2>4. 게임 화면 미리보기</h2>
+<p class="note">왼쪽은 +2 공격이 쌓인 상황으로, 낼 수 있는 카드만 위로 올라옵니다. 오른쪽은 바람개비를 낸 뒤 다음 색을 고르는 화면입니다.</p>
+<div class="phones">
+  <div class="phone"><div class="screen" id="ph1"></div></div>
+  <div class="phone"><div class="screen" id="ph2"></div></div>
+</div>
+
+<!-- 공용 정의 -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <clipPath id="foldA" clipPathUnits="objectBoundingBox"><polygon points="0,0 1,0 1,.28 0,.56"/></clipPath>
+    <clipPath id="foldB" clipPathUnits="objectBoundingBox"><polygon points="0,.62 1,.4 1,.52 0,.74"/></clipPath>
+  </defs>
+</svg>
+
+<script>
+const COLORS = ['green','blue','yellow','red'];
+const KO = {green:'초록',blue:'파랑',yellow:'노랑',red:'빨강',wild:'바람개비'};
+const V = (c,k) => `var(--${c}-${k})`;
+
+// 종이접기 글자: 그림자(진한색) → 흰 테두리 + 본색 → 접힌 면 하이라이트
+function foldText(t, c, size=108, y=62) {
+  const base = `x="50" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Black Han Sans" font-size="${size}" letter-spacing="-4"`;
+  return `
+    <text ${base} transform="translate(5,6)" fill="${V(c,'dark')}" stroke="${V(c,'dark')}" stroke-width="10" stroke-linejoin="round">${t}</text>
+    <text ${base} fill="${V(c,'main')}" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${t}</text>
+    <text ${base} fill="${V(c,'light')}" clip-path="url(#foldA)" opacity=".85">${t}</text>
+    <text ${base} fill="${V(c,'dark')}" clip-path="url(#foldB)" opacity=".35">${t}</text>`;
+}
+// 종이비행기 + 궤적
+const plane = c => `
+  <path d="M78 34C70 14 52 6 38 8" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+  <path d="M78 34C70 14 52 6 38 8" fill="none" stroke="${V(c,'main')}" stroke-width="6" stroke-linecap="round"/>
+  <path d="M84 50C82 30 70 18 56 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+  <path d="M84 50C82 30 70 18 56 14" fill="none" stroke="${V(c,'light')}" stroke-width="3.5" stroke-linecap="round"/>
+  <g transform="translate(4,5)"><polygon points="6,104 82,42 54,112" fill="${V(c,'dark')}"/></g>
+  <g stroke="#fff" stroke-width="4" stroke-linejoin="round">
+    <polygon points="6,104 82,42 46,96" fill="${V(c,'main')}"/>
+    <polygon points="46,96 82,42 54,112" fill="${V(c,'dark')}"/>
+    <polygon points="6,104 46,96 34,110" fill="${V(c,'light')}"/>
+  </g>`;
+// 자물쇠 + 느낌표
+const lock = c => `
+  <path d="M33 56V38a17 17 0 0 1 34 0v18" fill="none" stroke="${V(c,'dark')}" stroke-width="15" transform="translate(4,4)"/>
+  <path d="M33 56V38a17 17 0 0 1 34 0v18" fill="none" stroke="#fff" stroke-width="15"/>
+  <path d="M33 56V38a17 17 0 0 1 34 0v18" fill="none" stroke="${V(c,'main')}" stroke-width="9"/>
+  <rect x="20" y="52" width="66" height="58" rx="6" fill="${V(c,'dark')}" transform="translate(4,5)"/>
+  <rect x="20" y="52" width="66" height="58" rx="6" fill="${V(c,'main')}" stroke="#fff" stroke-width="4"/>
+  <polygon points="20,52 86,52 86,62 20,74" fill="${V(c,'light')}" opacity=".8"/>
+  <polygon points="66,52 86,52 86,110 72,110" fill="${V(c,'dark')}" opacity=".35"/>
+  <rect x="48" y="66" width="10" height="26" rx="3" fill="#fff"/><circle cx="53" cy="100" r="5.5" fill="#fff"/>`;
+// 바람개비 (4색 날개)
+function pinwheel(scale=1, stroke=true) {
+  const cols = ['red','yellow','green','blue'];
+  const blade = (c,i) => `<g transform="rotate(${i*90} 50 60)">
+      <path d="M50 60V14Q80 12 86 40Z" fill="${V(c,'main')}" ${stroke?'stroke="#fff" stroke-width="3" stroke-linejoin="round"':''}/>
+      <path d="M50 60V14Q62 14 68 18Z" fill="${V(c,'light')}" opacity=".8"/>
+      <path d="M50 60L80 30Q85 34 86 40Z" fill="${V(c,'dark')}" opacity=".4"/></g>`;
+  return `<g transform="translate(50 60) scale(${scale}) translate(-50 -60)">
+    ${stroke?`<g transform="translate(4,5)" opacity=".5">${cols.map((c,i)=>`<polygon transform="rotate(${i*90} 50 60)" points="50,60 50,14 86,40" fill="#111"/>`).join('')}</g>`:''}
+    ${cols.map(blade).join('')}<circle cx="50" cy="60" r="3.5" fill="#fff"/></g>`;
+}
+const art = inner => `<svg class="art" viewBox="0 0 100 120">${inner}</svg>`;
+const mini = inner => `<svg viewBox="0 0 100 120">${inner}</svg>`;
+
+function card(color, kind, opt={}) {
+  const st = [opt.w?`--w:${opt.w}px`:'', opt.rot?`transform:rotate(${opt.rot}deg)`:''].filter(Boolean).join(';');
+  const style = st ? ` style="${st}"` : '';
+  const cls = opt.cls || '';
+  if (color === 'back') {
+    return `<div class="card back ${cls}"${style}><div class="face"><div class="logo">${mini(pinwheel(1.15,false))}<b>원카드</b><small>CLASSIC</small></div></div></div>`;
+  }
+  let big, idx;
+  if (kind === 'plus2') { big = foldText('+2', color, 82, 60); idx = `<span>+2</span>`; }
+  else if (kind === 'again') { big = plane(color);
+    idx = `<svg viewBox="0 0 24 24" fill="none" stroke="${V(color,'main')}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.6-5.4"/><path d="M19 3.5V8h-4.5"/></svg>`; }
+  else if (kind === 'skip') { big = lock(color); idx = `<svg viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="${V(color,'main')}" stroke-width="2.8"/><rect x="5" y="10" width="14" height="11" rx="2" fill="${V(color,'main')}"/><rect x="11" y="12.5" width="2" height="4.5" fill="#fff"/><circle cx="12" cy="18.6" r="1" fill="#fff"/></svg>`; }
+  else if (kind === 'wild') { big = pinwheel(.95); idx = mini(pinwheel(1.15,false)); }
+  else { big = foldText(kind, color); idx = `<span class="${kind==='6'||kind==='9'?'u':''}">${kind}</span>`; }
+  return `<div class="card c-${color} ${cls}"${style}><div class="face">${art(big)}</div>
+    <div class="tab tl">${idx}</div><div class="tab br">${idx}</div></div>`;
+}
+const cap = (h,t) => `<div>${h}<div class="cap">${t}</div></div>`;
+
+document.getElementById('numbers').innerHTML =
+  [['green','1'],['blue','2'],['yellow','3'],['red','4'],['green','6'],['blue','8'],['yellow','9'],['red','7']]
+  .map(([c,n]) => cap(card(c,n), `${KO[c]} ${n}`)).join('');
+document.getElementById('specials').innerHTML = [
+  [card('green','plus2'),'+2 공격'], [card('red','plus2'),'+2 공격 (빨강)'],
+  [card('blue','again'),'종이비행기 · 한 번 더'], [card('yellow','skip'),'자물쇠 · 건너뛰기'], [card('wild','wild'),'바람개비 · 색 바꾸기'],
+].map(([h,t]) => cap(h,t)).join('');
+document.getElementById('backs').innerHTML = cap(card('back'),'뒷면');
+
+// 폰 목업
+const opp = (n, cnt, o={}) => `<div class="opp ${o.turn?'turn':''}">${o.bubble?`<div class="bubble">${o.bubble}</div>`:''}
+  <div class="av">${n[0]}</div><div class="nm">${n}</div><div class="cnt"><i></i>${cnt}</div></div>`;
+const arrow = (x,y,r) => `<svg viewBox="0 0 24 24" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)"><path d="M4 12h12l-4-5h3l5 5-5 5h-3l4-5H4z"/></svg>`;
+const dir = `<div class="dir">${arrow(127,-13,0)}${arrow(266,127,90)}${arrow(127,266,180)}${arrow(-13,127,270)}</div>`;
+const topbar = `<div class="topbar"><span>원카드 클래식</span><span class="code">방 4821</span></div>`;
+
+const hand1 = [['red','plus2',1],['blue','plus2',1],['green','5'],['yellow','skip'],['blue','again'],['red','8'],['wild','wild'],['yellow','2']];
+document.getElementById('ph1').innerHTML = `${topbar}
+  <div class="opps">${opp('지우',5)}${opp('민준',1,{bubble:'원카드!'})}${opp('서연',7)}${opp('하린',4)}</div>
+  <div class="table">${dir}
+    <div class="colorchip"><i style="background:var(--green-main)"></i>지금 색 초록</div>
+    <div class="pile">${card('back','',{w:88})}${card('back','',{w:88,cls:'lift'})}<div class="pilecount">남은 카드 31장</div></div>
+    <div class="pile">${card('blue','6',{w:88,rot:-14})}${card('green','plus2',{w:88,rot:-4})}${card('green','plus2',{w:88,rot:7})}<div class="pilecount">버린 카드</div></div>
+  </div>
+  <div class="atk"><div class="n">+4</div><div><b>공격이 쌓였어요!</b><small>+2로 받아치거나 4장을 받으세요</small></div></div>
+  <div class="me">
+    <div class="melabel"><span>내 차례 · 8장</span><span class="timer"><i></i></span></div>
+    <div class="hand">${hand1.map(([c,k,p]) => card(c,k,{cls:p?'playable':'dim'})).join('')}</div>
+    <div class="btns"><button class="btn ghost">4장 받기</button><button class="btn one off">원카드!</button></div>
+  </div>`;
+document.querySelector('#ph1 .lift').style.transform='translate(-3px,-4px)';
+
+const hand2 = [['blue','skip'],['red','5'],['green','9']];
+document.getElementById('ph2').innerHTML = `${topbar}
+  <div class="opps">${opp('지우',5)}${opp('민준',1)}${opp('서연',7)}${opp('하린',4)}</div>
+  <div class="table">${dir}
+    <div class="pile">${card('back','',{w:88})}<div class="pilecount">남은 카드 27장</div></div>
+    <div class="pile">${card('yellow','3',{w:88,rot:-10})}${card('wild','wild',{w:88,rot:5})}<div class="pilecount">버린 카드</div></div>
+  </div>
+  <div class="me"><div class="melabel"><span>내 차례 · 3장</span></div>
+    <div class="hand">${hand2.map(([c,k]) => card(c,k)).join('')}</div></div>
+  <div class="dim-bg"></div>
+  <div class="sheet"><h3>다음 색을 골라 주세요</h3><p>바람개비를 냈어요. 다음 사람은 고른 색을 내야 해요.</p>
+    <div class="colors4">${COLORS.map(c=>`<button style="background:var(--${c}-main)">${KO[c]}</button>`).join('')}</div>
+  </div>`;
+</script>
+</body>
+</html>

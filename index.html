@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#232c57">
+<meta name="description" content="각자 스마트폰으로 함께 하는 원카드 클래식">
+<title>원카드 클래식</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='4' width='44' height='56' rx='8' fill='%23fff' stroke='%23232c57' stroke-width='4'/%3E%3Cpath d='M32 32V12q14 0 16 10z' fill='%23e5413a'/%3E%3Cpath d='M32 32h20q0 14-10 16z' fill='%23f2a31b'/%3E%3Cpath d='M32 32v20q-14 0-16-10z' fill='%233ea83a'/%3E%3Cpath d='M32 32H12q0-14 10-16z' fill='%232a8fe0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+<div id="loading" class="loading">
+  <div class="loading-box">
+    <div id="loadingFan" class="fan"></div>
+    <div class="wordmark">원카드<span>CLASSIC</span></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div id="loadingText" class="muted">불러오는 중</div>
+  </div>
+</div>
+
+<!-- 첫 화면·대기실 -->
+<main id="screen" class="screen" hidden></main>
+
+<!-- 게임 화면 -->
+<section id="game" class="game" hidden>
+  <header class="g-top">
+    <span id="roomBadge" class="g-code"></span>
+    <span id="turnInfo" class="g-turninfo"></span>
+    <button id="btnMenu" class="g-icon" aria-label="메뉴">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </header>
+  <div id="opps" class="opps"></div>
+  <div id="table" class="table">
+    <div id="dirRing" class="dir"></div>
+    <div id="colorChip" class="colorchip"></div>
+    <div class="pile" id="deckPile"></div>
+    <div class="pile" id="discardPile"></div>
+    <div id="eventToast" class="event-toast" aria-live="polite"></div>
+  </div>
+  <div id="banner" class="banner" hidden></div>
+  <div class="me">
+    <div class="melabel"><span id="meLabel"></span><span id="timer" class="timer" hidden><i></i></span></div>
+    <div id="hand" class="hand"></div>
+    <div class="btns">
+      <button id="btnDraw" class="btn ghost">1장 가져오기</button>
+      <button id="btnOne" class="btn one off">원카드!</button>
+    </div>
+  </div>
+  <div id="result" class="result" hidden></div>
+</section>
+
+<!-- 색 고르기 -->
+<div id="colorSheet" class="sheet" hidden>
+  <div class="sheet-box">
+    <h3>다음 색을 골라 주세요</h3>
+    <p class="muted center">바람개비를 내면 다음 사람은 고른 색을 내야 해요.</p>
+    <div class="colors4">
+      <button data-color="g" style="background:var(--green-main)">초록</button>
+      <button data-color="b" style="background:var(--blue-main)">파랑</button>
+      <button data-color="y" style="background:var(--yellow-main)">노랑</button>
+      <button data-color="r" style="background:var(--red-main)">빨강</button>
+    </div>
+    <button id="colorCancel" class="btn-text">취소</button>
+  </div>
+</div>
+
+<!-- 메뉴 -->
+<div id="menu" class="sheet" hidden>
+  <div class="sheet-box">
+    <h3>메뉴</h3>
+    <label class="row">효과음 <input id="chkSound" type="checkbox" checked></label>
+    <button id="btnRules" class="btn-line">규칙 보기</button>
+    <button id="btnLeave" class="btn-line danger">방 나가기</button>
+    <button id="menuClose" class="btn-text">닫기</button>
+  </div>
+</div>
+
+<!-- 규칙 -->
+<div id="rules" class="sheet" hidden>
+  <div class="sheet-box rules">
+    <h3>원카드 규칙</h3>
+    <ol>
+      <li>카드를 7장씩 나눠 갖고, 차례대로 <b>같은 색</b>이나 <b>같은 숫자·같은 그림</b>의 카드를 한 장씩 냅니다.</li>
+      <li>낼 카드가 없으면 1장을 가져오고 차례가 넘어갑니다.</li>
+      <li><b>+2</b> 다음 사람이 2장을 받습니다. +2로 받아치면 공격이 쌓여 다음 사람에게 넘어갑니다.</li>
+      <li><b>종이비행기</b> 한 번 더! 이어서 카드를 한 장 더 냅니다.</li>
+      <li><b>자물쇠</b> 다음 사람은 한 번 쉽니다.</li>
+      <li><b>바람개비</b> 언제든 낼 수 있고, 다음 색을 정합니다. (+2 공격은 막지 못해요)</li>
+      <li>카드가 한 장 남으면 <b>‘원카드!’</b> 버튼을 누르세요. 그 전에 다른 사람이 <b>‘잡았다!’</b>를 누르면 2장을 받습니다.</li>
+      <li>가장 먼저 카드를 다 내는 사람이 이깁니다.</li>
+    </ol>
+    <button id="rulesClose" class="btn">확인</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

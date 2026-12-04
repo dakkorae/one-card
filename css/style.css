@@ -1,0 +1,173 @@
+:root{
+  --bg:#f5f5f4; --surface:#fff; --ink:#111; --ink-2:#3f3f3f; --muted:#8a8a8a; --line:#e7e7e5; --soft:#f0f0ee;
+  --navy:#232c57; --accent:#ffe14a;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Nanum Gothic',sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+.muted{color:var(--muted)} .center{text-align:center}
+
+/* ---------- 로딩 ---------- */
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--navy);color:#fff;z-index:50}
+.loading-box{display:flex;flex-direction:column;align-items:center;gap:16px;width:240px}
+.loading .muted{color:rgba(255,255,255,.7);font-size:13px}
+.fan{position:relative;height:130px;width:200px}
+.fan .card{position:absolute;left:50%;bottom:0;--w:74px;transform-origin:50% 120%}
+.wordmark{font-family:'Black Han Sans';font-size:44px;line-height:1;display:flex;flex-direction:column;align-items:center}
+.wordmark span{font-size:13px;letter-spacing:.4em;color:var(--accent);margin-top:6px}
+.progress{width:100%;height:6px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.progress div{height:100%;width:5%;background:var(--accent);transition:width .3s}
+
+/* ---------- 첫 화면·대기실 ---------- */
+.screen{min-height:100%;max-width:480px;margin:0 auto;padding:calc(24px + var(--safe-t)) 20px calc(30px + var(--safe-b))}
+.hero{background:var(--navy);color:#fff;border-radius:24px;padding:22px 20px 18px;text-align:center;overflow:hidden;position:relative}
+.hero .fan{margin:0 auto 6px;height:118px}
+.hero .wordmark{font-size:40px}
+.hero p{font-size:13px;opacity:.8;margin-top:8px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.panel h2{font-size:16px;font-weight:800;margin-bottom:12px}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.input{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);padding:0 14px;font:inherit;font-size:17px;font-weight:700;outline:none}
+.input:focus{border-color:var(--ink);background:#fff}
+.input.code{letter-spacing:.4em;text-align:center;font-size:22px}
+.btn{width:100%;height:54px;border-radius:15px;border:0;background:var(--ink);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:disabled{background:#d4d4d2;color:#999}
+.btn.light{background:var(--soft);color:var(--ink)}
+.btn.accent{background:var(--accent);color:#111}
+.btn-line{width:100%;height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:800;margin-top:8px}
+.btn-line.danger{color:#d23b33}
+.btn-text{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);font-weight:700;padding:8px 16px}
+.row2{display:flex;gap:10px}
+.row2 > *{flex:1}
+.err{color:#d23b33;font-size:13px;font-weight:700;margin-top:8px;min-height:1em}
+
+.lobby-code{text-align:center}
+.lobby-code small{font-size:13px;color:var(--muted);font-weight:700}
+.lobby-code b{display:block;font-family:'Black Han Sans';font-weight:400;font-size:56px;letter-spacing:.12em;line-height:1.1}
+.qr{display:flex;justify-content:center;margin:10px 0 4px}
+.qr img{width:180px;height:180px;border-radius:12px;border:1px solid var(--line);padding:8px;background:#fff}
+.plist{list-style:none;display:flex;flex-direction:column;gap:8px}
+.plist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--soft);font-weight:800}
+.plist .av{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.plist .tag{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:700}
+.plist li.off{opacity:.45}
+.setting{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-weight:700;font-size:14.5px}
+.setting select{height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;padding:0 10px;font:inherit;font-weight:700}
+
+/* ---------- 게임 ---------- */
+.game{position:fixed;inset:0;display:flex;flex-direction:column;color:#fff;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 40%,#3a4373 0,#262e57 55%,#1a2040 100%);
+  padding-top:var(--safe-t);padding-bottom:var(--safe-b)}
+.game .card{--w:88px}
+.g-top{display:flex;align-items:center;gap:8px;padding:10px 14px 4px}
+.g-code{background:rgba(0,0,0,.25);border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:800;letter-spacing:.1em}
+.g-turninfo{flex:1;font-size:12.5px;font-weight:800;opacity:.8;text-align:center}
+.g-icon{width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.g-icon svg{width:20px;height:20px}
+
+.opps{display:flex;justify-content:center;gap:4px;padding:6px 6px 0;flex-wrap:nowrap}
+.opp{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;max-width:84px;min-width:0;position:relative;transition:opacity .3s}
+.opp .av{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:16px;border:3px solid rgba(255,255,255,.25);transition:all .25s}
+.opp.turn .av{border-color:var(--accent);box-shadow:0 0 0 5px rgba(255,225,74,.28);transform:scale(1.08)}
+.opp.off{opacity:.45}
+.opp .nm{font-size:12px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opp .cnt{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;background:rgba(0,0,0,.28);border-radius:99px;padding:3px 9px 3px 6px}
+.opp .cnt i{width:10px;height:15px;border-radius:2px;background:#2b3566;box-shadow:0 0 0 1.5px #fff}
+.opp .bubble{position:absolute;top:-6px;right:-2px;background:var(--accent);color:#111;font-family:'Black Han Sans';font-size:12px;padding:3px 7px;border-radius:10px 10px 10px 2px;transform:rotate(8deg);box-shadow:0 2px 0 rgba(0,0,0,.2);white-space:nowrap}
+.opp .bubble.warn{background:#e5413a;color:#fff;animation:pulse .8s infinite}
+.opp .zzz{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:22px;animation:pop .9s ease-out}
+
+.table{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:30px;min-height:200px}
+.dir{position:absolute;width:250px;height:250px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(255,255,255,.15);transition:transform .5s}
+.dir.ccw{transform:translate(-50%,-50%) scaleX(-1)}
+.dir svg{position:absolute;width:24px;height:24px;fill:rgba(255,255,255,.4)}
+.colorchip{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#fff;color:#333;border-radius:99px;padding:5px 12px 5px 6px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.2);z-index:3;white-space:nowrap}
+.colorchip i{width:16px;height:16px;border-radius:50%}
+.pile{position:relative;width:88px;height:132px}
+.pile .card{position:absolute;left:0;top:0}
+.pile .count{position:absolute;bottom:-24px;left:-30px;right:-30px;text-align:center;font-size:12px;font-weight:800;opacity:.85}
+#deckPile{cursor:pointer}
+#deckPile.can .card:last-of-type{box-shadow:0 0 0 3px var(--accent),0 .35em 1em rgba(0,0,0,.3)}
+.event-toast{position:absolute;bottom:-4px;left:50%;transform:translate(-50%,8px);background:rgba(0,0,0,.55);border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:800;white-space:nowrap;opacity:0;transition:all .25s;pointer-events:none;max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:4}
+.event-toast.show{opacity:1;transform:translate(-50%,0)}
+
+.banner{margin:4px 16px 0;border-radius:14px;padding:9px 14px;display:flex;align-items:center;gap:10px;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.banner .n{font-family:'Black Han Sans';font-size:26px;line-height:1}
+.banner b{display:block;font-size:14px}
+.banner small{display:block;font-size:11.5px;opacity:.92;margin-top:1px}
+.banner.attack{background:#e5413a}
+.banner.again{background:var(--blue-main)}
+.banner.wait{background:rgba(255,255,255,.12);box-shadow:none}
+
+.me{padding:8px 0 12px;background:linear-gradient(transparent,rgba(0,0,0,.3) 30%)}
+.melabel{display:flex;justify-content:space-between;align-items:center;padding:0 18px 4px;font-size:13px;font-weight:800;min-height:20px}
+.melabel .myturn{color:var(--accent)}
+.timer{width:110px;height:6px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--accent);transition:width .25s linear}
+.timer.low i{background:#ff6b5e}
+.hand{display:flex;padding:22px 12px 6px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;min-height:150px}
+.hand::-webkit-scrollbar{display:none}
+.hand .card{--w:80px;transition:transform .18s,filter .2s,margin .2s;cursor:pointer}
+.hand .card.playable{transform:translateY(-16px);box-shadow:0 0 0 3px var(--accent),0 .5em 1em rgba(0,0,0,.35)}
+.hand .card.dim{filter:saturate(.45) brightness(.78)}
+.hand .card.new{animation:dealIn .4s ease-out}
+.hand .card.shake{animation:shake .35s}
+.btns{display:flex;gap:10px;padding:6px 16px 0}
+.game .btn{height:50px;border-radius:14px;font-family:'Black Han Sans';font-weight:400;font-size:17px}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35)}
+.btn.ghost:disabled{opacity:.4;background:rgba(255,255,255,.06)}
+.btn.one{background:var(--accent);color:#111;box-shadow:0 4px 0 #c49a16}
+.btn.one.go{animation:pulse .7s infinite}
+.btn.one.catch{background:#e5413a;color:#fff;box-shadow:0 4px 0 #a92424;animation:pulse .7s infinite}
+.btn.one.off{background:rgba(255,255,255,.12);color:rgba(255,255,255,.45);box-shadow:none}
+
+/* 카드 날아오기 */
+.fly-me{animation:flyMe .35s ease-out}
+.fly-opp{animation:flyOpp .4s ease-out}
+@keyframes flyMe{from{translate:0 220px;scale:.9;opacity:.4}to{translate:0 0;scale:1;opacity:1}}
+@keyframes flyOpp{from{translate:0 -200px;scale:.6;opacity:.3}to{translate:0 0;scale:1;opacity:1}}
+@keyframes dealIn{from{translate:0 -120px;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes shake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+@keyframes pulse{0%,100%{scale:1}50%{scale:1.05}}
+@keyframes pop{from{opacity:1;translate:0 0}to{opacity:0;translate:0 -30px}}
+
+/* 결과 */
+.result{position:absolute;inset:0;background:rgba(10,14,35,.72);display:grid;place-items:center;padding:20px;z-index:20;animation:fade .3s}
+.result-box{width:100%;max-width:360px;background:#fff;color:#111;border-radius:24px;padding:24px 20px 20px;text-align:center}
+.result-box .crown{font-size:44px;line-height:1}
+.result-box h2{font-family:'Black Han Sans';font-weight:400;font-size:28px;margin:6px 0 2px}
+.result-box ol{list-style:none;margin:16px 0;text-align:left}
+.result-box li{display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;font-weight:800}
+.result-box li:nth-child(odd){background:var(--soft)}
+.result-box .btn{margin-top:8px}
+@keyframes fade{from{opacity:0}}
+
+/* 시트 */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30;animation:fade .2s}
+.sheet-box{width:100%;max-width:480px;background:#fff;color:#111;border-radius:26px 26px 0 0;padding:22px 20px calc(24px + var(--safe-b));animation:up .25s ease-out}
+.sheet-box h3{font-family:'Black Han Sans';font-weight:400;font-size:21px;text-align:center}
+.sheet-box p{font-size:13px;margin:4px 0 16px}
+.sheet .row{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-weight:800}
+.sheet .row input{width:22px;height:22px}
+@keyframes up{from{transform:translateY(40px)}}
+.colors4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors4 button{height:76px;border-radius:16px;border:0;color:#fff;font-family:'Black Han Sans';font-size:21px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.rules ol{padding-left:20px;margin:14px 0 18px;font-size:14px;line-height:1.65}
+.rules li{margin-bottom:4px}
+
+.toast{position:fixed;left:50%;bottom:calc(30px + var(--safe-b));transform:translate(-50%,20px);background:#111;color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;transition:all .25s;pointer-events:none;z-index:60;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-height:700px){
+  .game .card{--w:76px}
+  .pile{width:76px;height:114px}
+  .hand .card{--w:72px}
+  .hand{min-height:134px;padding-top:20px}
+  .opp .av{width:38px;height:38px}
+  .dir{width:210px;height:210px}
+}
